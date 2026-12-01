@@ -189,11 +189,26 @@ class DailyAutomation {
     // Enforce the configured daily generation cap across scheduled and autonomous jobs.
     const maxDailyPosts = Number.parseInt(await this.db.getSetting('max_daily_posts'), 10);
     if (Number.isInteger(maxDailyPosts) && maxDailyPosts > 0) {
+      const timezone = await this.db.getSetting('channel_timezone') || 'UTC';
+      const now = new Date();
+      const localDate = new Intl.DateTimeFormat('en-CA', {
+        timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(now);
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone, timeZoneName: 'longOffset'
+      }).formatToParts(now);
+      const offsetLabel = parts.find(part => part.type === 'timeZoneName')?.value || 'GMT+00:00';
+      const offsetMatch = offsetLabel.match(/GMT([+-])(\\d{2}):(\\d{2})/);
+      const offsetMinutes = offsetMatch
+        ? (offsetMatch[1] === '-' ? -1 : 1) * (Number(offsetMatch[2]) * 60 + Number(offsetMatch[3]))
+        : 0;
+      const offsetModifier = `${offsetMinutes >= 0 ? '+' : '-'}${String(Math.floor(Math.abs(offsetMinutes) / 60)).padStart(2, '0')}:${String(Math.abs(offsetMinutes) % 60).padStart(2, '0')}`;
       const dailyOutput = await this.db.getRow(
         `SELECT COUNT(*) AS count FROM generation_jobs
          WHERE source IN ('scheduler', 'autonomous_operator')
-         AND date(created_at) = date('now')
-         AND status IN ('queued', 'running', 'completed')`
+         AND date(created_at, ?) = ?
+         AND status IN ('queued', 'running', 'completed')`,
+        [offsetModifier, localDate]
       );
       if (Number(dailyOutput?.count || 0) >= maxDailyPosts) {
         this.logger.info(`Daily production cap reached (${maxDailyPosts}); skipping generation`);
