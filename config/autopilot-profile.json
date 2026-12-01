@@ -1,0 +1,42 @@
+{
+  "name": "daily-batch-autopilot",
+  "approvalMode": "batch",
+  "dailyVideoLimit": 5,
+  "niches": [
+    "technology",
+    "finance",
+    "AI",
+    "business",
+    "coding",
+    "Workflow"
+  ],
+  "formats": [
+    "short",
+    "long"
+  ],
+  "timezone": "Asia/Kolkata",
+  "contentBufferDays": 3,
+  "channelStrategy": {
+    "objective": "Publish useful, well-researched videos across technology, finance, AI, business, coding, and practical workflows.",
+    "audience": "People interested in technology, finance, AI, business, coding, and productivity workflows.",
+    "valueProposition": "Clear, evidence-led explainers and practical tutorials with useful takeaways.",
+    "contentPillars": [
+      "Technology",
+      "Finance",
+      "AI",
+      "Business",
+      "Coding",
+      "Workflow"
+    ],
+    "cadencePerWeek": 7,
+    "videosPerRun": 5,
+    "defaultFormat": "explainer",
+    "defaultLength": "long",
+    "successMetric": "Improve audience retention, returning viewers, and useful engagement.",
+    "primaryKpi": "views",
+    "targetWindowDays": 28,
+    "outcomeCurrency": "USD",
+    "constraints": "Research claims against reliable sources; record source provenance; use only owned, licensed, or explicitly authorized media. Generate both Shorts and long-form outputs where the production workflow supports them. Never publish without explicit batch approval.",
+    "status": "active"
+  }
+}
