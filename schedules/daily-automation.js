@@ -191,9 +191,10 @@ class DailyAutomation {
     if (Number.isInteger(maxDailyPosts) && maxDailyPosts > 0) {
       const timezone = await this.db.getSetting('channel_timezone') || 'UTC';
       const now = new Date();
-      const localDate = new Intl.DateTimeFormat('en-CA', {
+      const dateParts = new Intl.DateTimeFormat('en-US', {
         timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit'
-      }).format(now);
+      }).formatToParts(now);
+      const localDate = `${dateParts.find(part => part.type === 'year').value}-${dateParts.find(part => part.type === 'month').value}-${dateParts.find(part => part.type === 'day').value}`;
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: timezone, timeZoneName: 'longOffset'
       }).formatToParts(now);
