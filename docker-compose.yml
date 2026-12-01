@@ -3,8 +3,10 @@ services:
     build: .
     container_name: youtube-automation-agent
     restart: unless-stopped
+    env_file:
+      - .env
     ports:
-      - "${PORT:-3456}:3456"
+      - "127.0.0.1:${PORT:-3456}:3456"
     environment:
       - HOST=0.0.0.0
       - PORT=3456
