@@ -186,6 +186,21 @@ class DailyAutomation {
   }
 
   async shouldGenerateContentToday() {
+    // Enforce the configured daily generation cap across scheduled and autonomous jobs.
+    const maxDailyPosts = Number.parseInt(await this.db.getSetting('max_daily_posts'), 10);
+    if (Number.isInteger(maxDailyPosts) && maxDailyPosts > 0) {
+      const dailyOutput = await this.db.getRow(
+        `SELECT COUNT(*) AS count FROM generation_jobs
+         WHERE source IN ('scheduler', 'autonomous_operator')
+         AND date(created_at) = date('now')
+         AND status IN ('queued', 'running', 'completed')`
+      );
+      if (Number(dailyOutput?.count || 0) >= maxDailyPosts) {
+        this.logger.info(`Daily production cap reached (${maxDailyPosts}); skipping generation`);
+        return false;
+      }
+    }
+
     // Check content buffer
     const upcomingContent = await this.agents.publishing.getUpcomingSchedule(3);
     const bufferDays = parseInt(await this.db.getSetting('content_buffer_days')) || 3;
