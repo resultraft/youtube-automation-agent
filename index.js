@@ -462,7 +462,7 @@ class YouTubeAutomationAgent {
       audience,
       valueProposition: text('valueProposition', current.value_proposition, 1000),
       contentPillars,
-      cadencePerWeek: integer('cadencePerWeek', current.cadence_per_week || 1, 1, 7),
+      cadencePerWeek: integer('cadencePerWeek', current.cadence_per_week || 1, 1, 35),
       videosPerRun: integer('videosPerRun', current.videos_per_run || 1, 1, 5),
       defaultFormat,
       defaultLength,
@@ -923,6 +923,48 @@ class YouTubeAutomationAgent {
       } catch (error) {
         return res.status(error.status || 400).json({ success: false, error: error.message, quality: error.quality });
       }
+    });
+
+    // Batch approval is still a human action: every item must explicitly confirm fact and rights review.
+    this.app.post('/api/operator/batch-approve', protect, async (req, res) => {
+      const items = req.body?.items;
+      if (!Array.isArray(items) || items.length < 1 || items.length > 5) {
+        return res.status(400).json({ success: false, error: 'Provide between 1 and 5 content items for batch approval' });
+      }
+      if (items.some(item => !item || typeof item.productionId !== 'string' || !item.productionId.trim())) {
+        return res.status(400).json({ success: false, error: 'Every batch item requires a productionId' });
+      }
+      if (items.some(item => item.factChecked !== true || item.rightsConfirmed !== true)) {
+        return res.status(400).json({ success: false, error: 'Every item must explicitly confirm factChecked and rightsConfirmed' });
+      }
+
+      const results = [];
+      for (const item of items) {
+        try {
+          const result = await this.approveContent(item.productionId, {
+            ...item,
+            factChecked: true,
+            rightsConfirmed: true,
+            reviewNotes: item.reviewNotes || 'Approved in operator batch after factual and media-rights review'
+          });
+          results.push({ productionId: item.productionId, success: true, result });
+        } catch (error) {
+          results.push({
+            productionId: item.productionId,
+            success: false,
+            error: error.message,
+            status: error.status || 400,
+            quality: error.quality || null
+          });
+        }
+      }
+      const succeeded = results.filter(item => item.success).length;
+      return res.status(succeeded === results.length ? 200 : 207).json({
+        success: succeeded === results.length,
+        approved: succeeded,
+        failed: results.length - succeeded,
+        results
+      });
     });
 
     this.app.post('/api/content/:productionId/reject', protect, async (req, res) => {
