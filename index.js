@@ -462,7 +462,7 @@ class YouTubeAutomationAgent {
       audience,
       valueProposition: text('valueProposition', current.value_proposition, 1000),
       contentPillars,
-      cadencePerWeek: integer('cadencePerWeek', current.cadence_per_week || 1, 1, 7),
+      cadencePerWeek: integer('cadencePerWeek', current.cadence_per_week || 1, 1, 35),
       videosPerRun: integer('videosPerRun', current.videos_per_run || 1, 1, 5),
       defaultFormat,
       defaultLength,
