@@ -199,7 +199,7 @@ class DailyAutomation {
         timeZone: timezone, timeZoneName: 'longOffset'
       }).formatToParts(now);
       const offsetLabel = parts.find(part => part.type === 'timeZoneName')?.value || 'GMT+00:00';
-      const offsetMatch = offsetLabel.match(/GMT([+-])(\\d{2}):(\\d{2})/);
+      const offsetMatch = offsetLabel.match(/GMT([+-])(\d{2}):(\d{2})/);
       const offsetMinutes = offsetMatch
         ? (offsetMatch[1] === '-' ? -1 : 1) * (Number(offsetMatch[2]) * 60 + Number(offsetMatch[3]))
         : 0;
