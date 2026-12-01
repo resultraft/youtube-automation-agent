@@ -28,7 +28,7 @@
       "Coding",
       "Workflow"
     ],
-    "cadencePerWeek": 7,
+    "cadencePerWeek": 35,
     "videosPerRun": 5,
     "defaultFormat": "explainer",
     "defaultLength": "long",
